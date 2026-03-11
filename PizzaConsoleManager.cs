@@ -1,12 +1,13 @@
-﻿namespace PizzaConstructor
+﻿/*
+namespace PizzaConstructor
 {
     public class PizzaConsoleManager
     {
-        private readonly Repository<Ingredient> _ingredientRepo;
-        private readonly Repository<PizzaBase> _baseRepo;
-        private readonly Repository<Pizza> _pizzaRepo;
-        private readonly Repository<PizzaEdge> _edgeRepo;
-        private readonly OrderRepository _orderRepo;
+        private Repository<Ingredient> _ingredientRepo;
+        private Repository<PizzaBase> _baseRepo;
+        private Repository<Pizza> _pizzaRepo;
+        private Repository<PizzaEdge> _edgeRepo;
+        private OrderRepository _orderRepo;
 
         public PizzaConsoleManager()
         {
@@ -33,12 +34,6 @@
             _baseRepo.Add(classicBase);
             _baseRepo.Add(blackBase);
             _baseRepo.Add(thickBase);
-
-            var sesameEdge = new PizzaEdge("Кунжутный", 100);
-            var cheeseEdge = new PizzaEdge("Сырный", 200);
-
-            _edgeRepo.Add(sesameEdge);
-            _edgeRepo.Add(cheeseEdge);
         }
 
         public void Run()
@@ -158,7 +153,7 @@
                     return;
                 }
 
-                Console.WriteLine("\nВведите ID ингредиента для удаления (или 0 для выхода):");
+                Console.WriteLine("\nВведите ID ингредиента для удаления (или введите 0 для выхода):");
                 string input = Console.ReadLine();
 
                 if (input == "0")
@@ -177,6 +172,12 @@
                             Console.WriteLine("\nИнгредиент не найден");
                             ConsoleHelper.WaitForKey();
                             continue;
+                        }
+
+                        foreach (var pizza in _pizzaRepo.GetAll())
+                        {
+                            Console.WriteLine($"Из пиццы {pizza}\n удалён {ingredient}");
+                            pizza.RemoveIngredient(ingredient);
                         }
 
                         _ingredientRepo.Delete(id);
@@ -669,29 +670,94 @@
                     return;
                 }
 
-                float price = ConsoleHelper.GetFloat("Введите цену: ");
+                var ingredients = _ingredientRepo.GetAll().ToList();
+                var selectedIngredients = new List<Ingredient>();
 
-                var edge = new PizzaEdge(name, price);
+                if (!ingredients.Any())
+                {
+                    Console.WriteLine("\nВ системе нет ингредиентов! Бортик будет без ингредиентов.");
+                }
+                else
+                {
+                    Console.WriteLine("\nДоступные ингредиенты для бортика (вводите ID для добавления, 0 для завершения):");
+                    foreach (var ing in ingredients)
+                    {
+                        ConsoleHelper.PrintEntity(ing, ing.ToString());
+                    }
+
+                    bool addingIngredients = true;
+                    while (addingIngredients)
+                    {
+                        Console.WriteLine($"\nТекущие ингредиенты бортика: {string.Join(", ", selectedIngredients.Select(i => i.Name))}");
+                        Console.Write("Введите ID ингредиента для добавления (или 0 для завершения): ");
+                        string input = Console.ReadLine();
+
+                        if (input == "0")
+                        {
+                            addingIngredients = false;
+                            continue;
+                        }
+
+                        if (Guid.TryParse(input, out Guid ingId))
+                        {
+                            var ingredient = _ingredientRepo.GetById(ingId);
+                            if (ingredient != null)
+                            {
+                                if (!selectedIngredients.Any(i => i.Id == ingId))
+                                {
+                                    selectedIngredients.Add(ingredient);
+                                    Console.WriteLine($"{ingredient.Name} добавлен в бортик");
+                                }
+                                else
+                                {
+                                    Console.WriteLine("Этот ингредиент уже добавлен");
+                                }
+                            }
+                            else
+                            {
+                                Console.WriteLine("Ингредиент не найден");
+                            }
+                        }
+                        else
+                        {
+                            Console.WriteLine("Некорректный ID");
+                        }
+                    }
+                }
+
+                if (!selectedIngredients.Any())
+                {
+                    Console.WriteLine("\nБортик будет создан без ингредиентов (цена 0)");
+                }
+
+                var edge = new PizzaEdge(name, selectedIngredients);
 
                 var pizzas = _pizzaRepo.GetAll().ToList();
 
                 if (pizzas.Any())
                 {
-                    foreach (var pizza in pizzas)
-                    {
-                        Console.WriteLine($"\n{pizza.Name}");
-                        int compatChoice = ConsoleHelper.ShowMenu("Разрешить бортик для этой пиццы?",
-                            "Да, разрешить",
-                            "Нет, запретить",
-                            "Не указывать (можно будет позже)");
+                    int configureChoice = ConsoleHelper.ShowMenu("Настроить совместимость бортика сейчас?",
+                        "Да, настроить",
+                        "Нет, настрою позже");
 
-                        if (compatChoice == 1)
+                    if (configureChoice == 1)
+                    {
+                        foreach (var pizza in pizzas)
                         {
-                            edge.AllowForPizza(pizza);
-                        }
-                        else if (compatChoice == 2)
-                        {
-                            edge.ExcludeForPizza(pizza);
+                            Console.WriteLine($"\n{pizza.Name}");
+                            int compatChoice = ConsoleHelper.ShowMenu("Разрешить бортик для этой пиццы?",
+                                "Да, разрешить",
+                                "Нет, запретить",
+                                "Не указывать");
+
+                            if (compatChoice == 1)
+                            {
+                                edge.AllowForPizza(pizza);
+                            }
+                            else if (compatChoice == 2)
+                            {
+                                edge.ExcludeForPizza(pizza);
+                            }
                         }
                     }
                 }
@@ -700,6 +766,7 @@
 
                 ConsoleHelper.PrintEntity(edge, edge.ToString());
                 Console.WriteLine($"\nБортик успешно добавлен!");
+                Console.WriteLine($"  Цена бортика (сумма ингредиентов): {edge.Price}");
             }
             catch (Exception ex)
             {
@@ -739,44 +806,117 @@
                     Console.WriteLine($"\nБортик с названием '{newName}' уже существует!");
 
                     int choice = ConsoleHelper.ShowMenu("Продолжить редактирование?",
-                        "Да, изменить только цену",
+                        "Да, изменить только состав",
                         "Нет, отменить редактирование");
 
                     if (choice == 2) return;
                 }
                 else
                 {
-                    try
-                    {
-                        edge.Name = newName;
-                    }
-                    catch (Exception ex)
-                    {
-                        Console.WriteLine($"\nОшибка при изменении названия: {ex.Message}");
-                        return;
-                    }
+                    edge.Name = newName;
                 }
             }
 
-            string priceInput = ConsoleHelper.GetString("Новая цена: ", true);
-            if (!string.IsNullOrWhiteSpace(priceInput))
+            int ingredientsChoice = ConsoleHelper.ShowMenu("Управление ингредиентами бортика",
+                "Добавить ингредиенты",
+                "Удалить ингредиенты",
+                "Пропустить");
+
+            if (ingredientsChoice == 1)
             {
-                if (float.TryParse(priceInput, out float newPrice))
+                var availableIngredients = _ingredientRepo.GetAll()
+                    .Where(i => !edge.Ingredients.Any(ei => ei.Id == i.Id))
+                    .ToList();
+
+                if (availableIngredients.Any())
                 {
-                    try
+                    Console.WriteLine("\nДоступные ингредиенты для добавления:");
+                    foreach (var ing in availableIngredients)
                     {
-                        edge.Price = newPrice;
+                        ConsoleHelper.PrintEntity(ing, ing.ToString());
                     }
-                    catch (Exception ex)
+
+                    bool addingIngredients = true;
+                    while (addingIngredients)
                     {
-                        Console.WriteLine($"\nОшибка при установке цены: {ex.Message}");
-                        return;
+                        Console.WriteLine($"\nТекущие ингредиенты бортика: {string.Join(", ", edge.Ingredients.Select(i => i.Name))}");
+                        Console.Write("Введите ID ингредиента для добавления (или 0 для завершения): ");
+                        string input = Console.ReadLine();
+
+                        if (input == "0")
+                        {
+                            addingIngredients = false;
+                            continue;
+                        }
+
+                        if (Guid.TryParse(input, out Guid ingId))
+                        {
+                            var ingredient = _ingredientRepo.GetById(ingId);
+                            if (ingredient != null && !edge.Ingredients.Any(i => i.Id == ingId))
+                            {
+                                edge.AddIngredient(ingredient);
+                                Console.WriteLine($"{ingredient.Name} добавлен. Новая цена бортика: {edge.Price}");
+                            }
+                            else
+                            {
+                                Console.WriteLine("Ингредиент не найден или уже добавлен");
+                            }
+                        }
+                        else
+                        {
+                            Console.WriteLine("Некорректный ID");
+                        }
                     }
                 }
                 else
                 {
-                    Console.WriteLine("\nНекорректный формат цены");
-                    return;
+                    Console.WriteLine("\nНет доступных ингредиентов для добавления");
+                }
+            }
+            else if (ingredientsChoice == 2)
+            {
+                if (edge.Ingredients.Any())
+                {
+                    Console.WriteLine("\nТекущие ингредиенты бортика:");
+                    foreach (var ing in edge.Ingredients)
+                    {
+                        ConsoleHelper.PrintEntity(ing, ing.ToString());
+                    }
+
+                    bool removingIngredients = true;
+                    while (removingIngredients)
+                    {
+                        Console.Write("Введите ID ингредиента для удаления (или 0 для завершения): ");
+                        string input = Console.ReadLine();
+
+                        if (input == "0")
+                        {
+                            removingIngredients = false;
+                            continue;
+                        }
+
+                        if (Guid.TryParse(input, out Guid ingId))
+                        {
+                            var ingredient = edge.Ingredients.FirstOrDefault(i => i.Id == ingId);
+                            if (ingredient != null)
+                            {
+                                edge.RemoveIngredient(ingredient);
+                                Console.WriteLine($"{ingredient.Name} удален. Новая цена бортика: {edge.Price}");
+                            }
+                            else
+                            {
+                                Console.WriteLine("Ингредиент не найден в бортике");
+                            }
+                        }
+                        else
+                        {
+                            Console.WriteLine("Некорректный ID");
+                        }
+                    }
+                }
+                else
+                {
+                    Console.WriteLine("\nВ бортике нет ингредиентов для удаления");
                 }
             }
 
@@ -1154,13 +1294,27 @@
 
                 switch (choice)
                 {
-                    case 1: CreatePizza(); break;
-                    case 2: RemovePizza(); break;
-                    case 3: EditPizza(); break;
-                    case 4: ShowAllPizzas(); break;
-                    case 5: AddIngredientToPizza(); break;
-                    case 6: RemoveIngredientFromPizza(); break;
-                    case 7: AddEdgeToPizza(); break;
+                    case 1: 
+                        CreatePizza(); 
+                        break;
+                    case 2: 
+                        RemovePizza(); 
+                        break;
+                    case 3: 
+                        EditPizza(); 
+                        break;
+                    case 4: 
+                        ShowAllPizzas(); 
+                        break;
+                    case 5: 
+                        AddIngredientToPizza(); 
+                        break;
+                    case 6: 
+                        RemoveIngredientFromPizza(); 
+                        break;
+                    case 7: 
+                        AddEdgeToPizza(); 
+                        break;
                     case 0: return;
                 }
 
@@ -1760,24 +1914,13 @@
                 {
                     Console.WriteLine("\nДоступные бортики:");
 
-                    var compatibleEdges = new List<PizzaEdge>();
                     foreach (var edge in edges)
                     {
-                        if (edge.CanBeUsedWithPizza(selectedPizza))
-                        {
-                            compatibleEdges.Add(edge);
-                            ConsoleHelper.PrintEntity(edge, $"можно {edge}");
-                        }
-                        else
-                        {
-                            ConsoleHelper.PrintEntity(edge, $"нельзя {edge} (несовместим)");
-                        }
-                    }
-
-                    if (!compatibleEdges.Any())
-                    {
-                        Console.WriteLine("\nНет совместимых бортиков для этой пиццы!");
-                        return;
+                        string compatible = edge.CanBeUsedWithPizza(selectedPizza) ? "можно" : "нельзя";
+                        string ingredients = edge.Ingredients.Any()
+                            ? $" (ингредиенты: {string.Join(", ", edge.Ingredients.Select(i => i.Name))})"
+                            : "";
+                        ConsoleHelper.PrintEntity(edge, $"{edge.Name} - {edge.Price}{ingredients} {compatible}");
                     }
 
                     Guid edgeId = ConsoleHelper.GetGuid("Выберите ID бортика: ");
@@ -1789,6 +1932,7 @@
                         {
                             pizzaForOrder.Edge = selectedEdge;
                             Console.WriteLine($"Цена с бортиком: {pizzaForOrder.Price}");
+                            Console.WriteLine($"Состав бортика: {string.Join(", ", selectedEdge.Ingredients.Select(i => i.Name))}");
                         }
                         else
                         {
@@ -2370,3 +2514,4 @@
         }
     }
 }
+*/

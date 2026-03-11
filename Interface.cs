@@ -7,7 +7,7 @@
 
     public interface IPriceable
     {
-        float Price { get; }
+        decimal Price { get; }
     }
 
     public interface IRepository<T> where T : IEntity

@@ -33,30 +33,21 @@
             set
             {
                 if (_edge != null && value != null)
-                {
                     Console.WriteLine($"Бортик '{_edge.Name}' заменен на '{value.Name}'");
-                }
                 _edge = value;
             }
         }
 
-        public float Price
+        public decimal Price
         {
             get
             {
-                float multiplier = Size.GetPriceMultiplier();
-                float total = Base.Price * multiplier;
-
+                decimal multiplier = Size.GetPriceMultiplier();
+                decimal total = Base.Price * multiplier;
                 foreach (var ingredient in _ingredients)
-                {
                     total += ingredient.Price * multiplier;
-                }
-
                 if (Edge != null)
-                {
                     total += Edge.Price * multiplier;
-                }
-
                 return total;
             }
         }
@@ -72,15 +63,10 @@
         public void AddIngredient(Ingredient ingredient)
         {
             if (!_ingredients.Contains(ingredient))
-            {
                 _ingredients.Add(ingredient);
-            }
         }
 
-        public void RemoveIngredient(Ingredient ingredient)
-        {
-            _ingredients.Remove(ingredient);
-        }
+        public void RemoveIngredient(Ingredient ingredient) => _ingredients.Remove(ingredient);
 
         public override string ToString()
         {

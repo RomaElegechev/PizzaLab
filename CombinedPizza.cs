@@ -33,31 +33,24 @@
             set
             {
                 if (_edge != null && value != null)
-                {
                     Console.WriteLine($"Бортик '{_edge.Name}' заменен на '{value.Name}'");
-                }
                 _edge = value;
             }
         }
 
-        public float Price
+        public decimal Price
         {
             get
             {
-                float multiplier = Size.GetPriceMultiplier();
-                float total = Base.Price * multiplier;
-
+                decimal multiplier = Size.GetPriceMultiplier();
+                decimal total = Base.Price * multiplier;
                 foreach (var (pizza, percentage) in _pizzaParts)
                 {
-                    float pizzaPrice = pizza.Price * (float)percentage / 100f;
+                    decimal pizzaPrice = pizza.Price * (decimal)percentage / 100m;
                     total += pizzaPrice * multiplier;
                 }
-
                 if (Edge != null)
-                {
                     total += Edge.Price * multiplier;
-                }
-
                 return total;
             }
         }
@@ -72,23 +65,16 @@
 
         public void AddPizzaPart(Pizza pizza, double percentage)
         {
-            if (pizza == null)
-                throw new ArgumentNullException(nameof(pizza));
-
+            if (pizza == null) throw new ArgumentNullException(nameof(pizza));
             if (percentage <= 0 || percentage > 100)
                 throw new ArgumentException("Процент должен быть от 1 до 100");
-
             double totalPercentage = _pizzaParts.Values.Sum() + percentage;
             if (totalPercentage > 100)
                 throw new ArgumentException($"Сумма процентов не может превышать 100%. Текущая сумма: {totalPercentage}%");
-
             _pizzaParts[pizza] = percentage;
         }
 
-        public void RemovePizzaPart(Pizza pizza)
-        {
-            _pizzaParts.Remove(pizza);
-        }
+        public void RemovePizzaPart(Pizza pizza) => _pizzaParts.Remove(pizza);
 
         public override string ToString()
         {

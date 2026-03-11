@@ -3,7 +3,7 @@
     public class Ingredient : Entity, IPriceable
     {
         private string _name;
-        private float _price;
+        private decimal _price;
 
         public string Name
         {
@@ -16,7 +16,7 @@
             }
         }
 
-        public float Price
+        public decimal Price
         {
             get => _price;
             set
@@ -27,15 +27,12 @@
             }
         }
 
-        public Ingredient(string name, float price)
+        public Ingredient(string name, decimal price)
         {
             Name = name;
             Price = price;
         }
 
-        public override string ToString()
-        {
-            return $"{Name} - {Price}";
-        }
+        public override string ToString() => $"{Name} - {Price}";
     }
 }

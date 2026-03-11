@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("PizzaConstructor")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+87fcfd39f2801480ef5a4cb5f80487d26094025b")]
 [assembly: System.Reflection.AssemblyProductAttribute("PizzaConstructor")]
 [assembly: System.Reflection.AssemblyTitleAttribute("PizzaConstructor")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

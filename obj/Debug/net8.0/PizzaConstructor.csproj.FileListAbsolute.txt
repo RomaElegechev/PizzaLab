@@ -26,3 +26,4 @@ C:\Users\MyPC\Documents\PizzaConstructor\PizzaConstructor\obj\Debug\net8.0\refin
 C:\Users\MyPC\Documents\PizzaConstructor\PizzaConstructor\obj\Debug\net8.0\PizzaConstructor.pdb
 C:\Users\MyPC\Documents\PizzaConstructor\PizzaConstructor\obj\Debug\net8.0\PizzaConstructor.genruntimeconfig.cache
 C:\Users\MyPC\Documents\PizzaConstructor\PizzaConstructor\obj\Debug\net8.0\ref\PizzaConstructor.dll
+C:\Users\MyPC\Documents\PizzaConstructor\PizzaConstructor\obj\Debug\net8.0\PizzaConstructor.sourcelink.json

@@ -35,31 +35,22 @@
             set
             {
                 if (_edge != null && value != null)
-                {
                     Console.WriteLine($"Бортик '{_edge.Name}' заменен на '{value.Name}'");
-                }
                 _edge = value;
             }
         }
 
         public IReadOnlyList<Ingredient> Ingredients => _ingredients.AsReadOnly();
 
-        public float Price
+        public decimal Price
         {
             get
             {
-                float total = Base.Price;
-
+                decimal total = Base.Price;
                 foreach (var ingredient in _ingredients)
-                {
                     total += ingredient.Price;
-                }
-
                 if (Edge != null)
-                {
                     total += Edge.Price;
-                }
-
                 return total;
             }
         }
@@ -68,7 +59,6 @@
         {
             if (pizzaBase == null)
                 throw new ArgumentException("Нельзя создать пиццу без основы");
-
             Name = name;
             Base = pizzaBase;
             _ingredients = ingredients != null ? new List<Ingredient>(ingredients) : new List<Ingredient>();
@@ -80,10 +70,7 @@
                 _ingredients.Add(ingredient);
         }
 
-        public void RemoveIngredient(Ingredient ingredient)
-        {
-            _ingredients.Remove(ingredient);
-        }
+        public void RemoveIngredient(Ingredient ingredient) => _ingredients.Remove(ingredient);
 
         public override string ToString()
         {

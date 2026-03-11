@@ -2,9 +2,9 @@
 {
     public class PizzaBase : Entity, IPriceable
     {
-        private static float _classicBasePrice;
+        private static decimal _classicBasePrice;
         private string _name;
-        private float _price;
+        private decimal _price;
 
         public string Name
         {
@@ -17,7 +17,7 @@
             }
         }
 
-        public float Price
+        public decimal Price
         {
             get => _price;
             set
@@ -27,7 +27,7 @@
 
                 if (_name != "Классическое" && _classicBasePrice > 0)
                 {
-                    float maxPrice = _classicBasePrice * 1.2f;
+                    decimal maxPrice = _classicBasePrice * 1.2m;
                     if (value > maxPrice)
                         throw new ArgumentException($"Цена не может превышать 20% от классической основы. Максимальная цена: {maxPrice}");
                 }
@@ -35,33 +35,26 @@
                 _price = value;
 
                 if (_name == "Классическое")
-                {
                     _classicBasePrice = value;
-                }
             }
         }
 
-        public static void SetClassicBasePrice(float price)
+        public static void SetClassicBasePrice(decimal price)
         {
             if (price < 0)
                 throw new ArgumentException("Цена не может быть отрицательной");
             _classicBasePrice = price;
         }
 
-        public PizzaBase(string name, float price)
+        public PizzaBase(string name, decimal price)
         {
             Name = name;
             Price = price;
 
             if (name == "Классическое")
-            {
                 SetClassicBasePrice(price);
-            }
         }
 
-        public override string ToString()
-        {
-            return $"{Name} основа - {Price}";
-        }
+        public override string ToString() => $"{Name} основа - {Price}";
     }
 }
